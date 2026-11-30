@@ -17,7 +17,7 @@ During active software development, build directories accumulate stale compiled 
 * **Language:** Bash Shell Scripting
 * **Utilities:** `find`, `du`, `awk`, `rm`, `getopts`, `tar`, `cron`
 * **Storage:** Plain-text configuration (`config/cleaner.conf`) and execution log (`logs/cleaner.log`)
-
+  
 ## Project Structure
 ```text
 space-manage/
@@ -28,3 +28,15 @@ space-manage/
 ├── src/          # Shell scripts (cleaner.sh)
 ├── .gitignore
 └── README.md
+
+## Roadmap
+- [x] Project architecture, Eisenhower Matrix, and System Diagram
+- [x] Core recursive file scanning (`find`) and dry-run preview (`src/cleaner.sh`)
+- [x] CLI flag parsing (`-p`, `-d`, `-n`, `-a`, `-h`) via `getopts` and `config/cleaner.conf` defaults
+- [x] Disk space calculation (`du` and `awk`), input validation, and execution logging (`logs/cleaner.log`)
+- [x] **Schedule Feature:** Compress stale files into `.tar.gz` archives before deletion (`-a` flag)
+- [ ] Directory exclusion rules (e.g., skipping `.git/` or `node_modules/`)
+- [ ] Automated weekly `cron` job installer helper
+
+## Demo
+*
