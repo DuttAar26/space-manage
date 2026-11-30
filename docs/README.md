@@ -8,7 +8,7 @@ During active software development, build directories accumulate stale compiled 
 ## How It Works
 `space-manage` reads baseline defaults from `config/cleaner.conf`, parses user-defined CLI flags (`-p`, `-d`, `-n`, `-a`) via `getopts`, scans target directories with `find`, and calculates total recoverable disk space using `du` and `awk`. When run in dry-run mode (`-n`), it prints a safe preview summary; otherwise, it purges the matched files (optionally compressing them into a `.tar.gz` archive first with `-a`) and records every execution in `logs/cleaner.log`.
 
-![System Diagram]
+![System Diagram](docs/system_diagram.png)
 
 *(Note: In addition to the core `-p`, `-d`, and `-n` workflow illustrated in the initial system diagram, the `-a` flag was added during iteration to archive matched files into `archives/` before deletion.)*
 
