@@ -28,6 +28,7 @@ space-manage/
 ├── src/          # Shell scripts (cleaner.sh)
 ├── .gitignore
 └── README.md
+```
 
 ## Roadmap
 - [x] Project architecture, Eisenhower Matrix, and System Diagram
