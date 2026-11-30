@@ -18,13 +18,12 @@ Usage: $(basename "$0") [OPTIONS]
 Options:
   -p <path>   Target directory to scan (default from config/cleaner.conf)
   -d <days>   Minimum file age in days (default from config/cleaner.conf)
-  -n          Dry-run mode: print preview without deleting
+  -n          Dry-run mode: print preview and size summary without deleting
   -h          Display this help message
 EOF
     exit 1
 }
 
-# Read config/cleaner.conf for default path, days, and patterns
 load_config() {
     if [[ -f "$CONFIG_FILE" ]]; then
         # shellcheck source=/dev/null
@@ -38,7 +37,6 @@ load_config() {
     fi
 }
 
-# Parse CLI arguments (-p path, -n dry-run, -d days)
 parse_args() {
     while getopts ":p:d:nh" opt; do
         case "$opt" in
@@ -74,15 +72,40 @@ scan_files() {
     done < <(find "$TARGET_DIR" -type f \( "${name_expr[@]}" \) -mtime +"$DAYS_OLD" -print0 2>/dev/null)
 }
 
+# Calculate Total Size in KB using du and awk
+calculate_total_kb() {
+    local total_kb=0
+    local file_kb=0
+
+    for file in "${MATCHED_FILES[@]}"; do
+        file_kb=$(du -k "$file" | awk '{print $1}')
+        total_kb=$((total_kb + file_kb))
+    done
+
+    echo "$total_kb"
+}
+
 main() {
     load_config
     parse_args "$@"
     scan_files
 
-    echo "Found ${#MATCHED_FILES[@]} stale file(s) in '$TARGET_DIR' (dry-run=$DRY_RUN):"
+    local count=${#MATCHED_FILES[@]}
+    if [[ "$count" -eq 0 ]]; then
+        echo "No stale files found in '$TARGET_DIR' older than $DAYS_OLD day(s)."
+        exit 0
+    fi
+
+    local total_kb
+    total_kb=$(calculate_total_kb)
+
+    echo "Previewing $count stale file(s) in '$TARGET_DIR' (older than $DAYS_OLD days):"
     for file in "${MATCHED_FILES[@]}"; do
-        echo "  - $file"
+        local size_kb
+        size_kb=$(du -k "$file" | awk '{print $1}')
+        echo "  - $file (${size_kb} KB)"
     done
+    echo "Total recoverable size: ${total_kb} KB"
 }
 
 main "$@"
